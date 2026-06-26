@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+    <title>Guia Completo · Migração Vue 3 + Vite + Pinia · WebAdmin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        :root {
+            --bg-primary: #fafafa;
+            --bg-secondary: #ffffff;
+            --bg-dark: #0a0a0b;
+            --bg-dark-secondary: #141416;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent: #10b981;
+            --accent-dark: #059669;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-orange: #f97316;
+            --border: #e9eef3;
+            --border-light: #f1f5f9;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 25px 60px rgba(0, 0, 0, 0.08);
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 28px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            scroll-behavior: smooth;
+        }
+
+        /* ============ NAVBAR ============ */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-light);
+            padding: 0 2rem;
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .navbar-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .nav-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-dark);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.2rem;
+            box-shadow: 0 8px 24px rgba(10, 10, 11, 0.2);
+        }
+
+        .nav-logo span {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 72px;
+                left: 0;
+                right: 0;
+                background: #fff;
+                flex-direction: column;
+                padding: 1.5rem;
+                gap: 1rem;
+                border-bottom: 1px solid var(--border);
+                box-shadow: var(--shadow-md);
+            }
+            .nav-links.active {
+                display: flex;
+            }
+            .nav-toggle {
+                display: block;
+            }
+        }
+
+        /* ============ HERO SECTION ============ */
+        .hero {
+            padding: 160px 2rem 100px;
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        @media (max-width: 968px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 140px 1.5rem 60px;
+                gap: 3rem;
+                text-align: center;
+            }
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ecfdf5;
+            color: var(--accent-dark);
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            border: 1px solid #d1fae5;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.8rem, 6vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+            color: var(--bg-dark);
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2.5rem;
+            max-width: 520px;
+            line-height: 1.7;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 968px) {
+            .hero-buttons {
+                justify-content: center;
+            }
+        }
+
+        .btn-primary {
+            background: var(--bg-dark);
+            color: #fff;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 28px rgba(10, 10, 11, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: #1e293b;
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(10, 10, 11, 0.3);
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: var(--text-primary);
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: var(--transition);
+            border: 2px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-secondary:hover {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+            transform: translateY(-3px);
+        }
+
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .hero-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 440px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-card pre {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: #334155;
+            border: 1px solid #e9eef3;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .hero-card .tag {
+            display: inline-block;
+            background: #eff6ff;
+            color: #3b82f6;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .decorative-circle {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #d1fae5, #dbeafe);
+            border-radius: 50%;
+            z-index: 0;
+            filter: blur(80px);
+            opacity: 0.6;
+            top: -40px;
+            right: -40px;
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            max-width: 1280px;
+            margin: 0 auto 100px;
+            padding: 0 2rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-label {
+            display: inline-block;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--bg-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Accordion / Collapsible Sections */
+        .guide-section {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 1.2rem;
+            overflow: hidden;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .guide-section:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .guide-section-header {
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+            gap: 1rem;
+        }
+
+        .guide-section-header:hover {
+            background: #fafbfc;
+        }
+
+        .guide-section-header h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+        }
+
+        .guide-section-header .step-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .guide-section.open .step-icon {
+            background: #ecfdf5;
+            color: var(--accent);
+        }
+
+        .guide-section-header .arrow {
+            transition: transform 0.3s ease;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .guide-section.open .arrow {
+            transform: rotate(180deg);
+            color: var(--accent);
+        }
+
+        .guide-section-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.3s ease;
+            padding: 0 2rem;
+            border-top: 0px solid var(--border);
+        }
+
+        .guide-section.open .guide-section-body {
+            max-height: 6000px;
+            padding: 1.5rem 2rem 2rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .guide-section-body h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--bg-dark);
+            margin: 1.5rem 0 0.8rem;
+        }
+
+        .guide-section-body h4:first-child {
+            margin-top: 0;
+        }
+
+        .guide-section-body p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.7;
+        }
+
+        .guide-section-body ul {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 1rem;
+        }
+
+        .guide-section-body ul li {
+            padding: 0.4rem 0;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .guide-section-body ul li i {
+            color: var(--accent);
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        pre {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 1.2rem 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: #334155;
+            border: 1px solid #e9eef3;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin: 1rem 0 1.5rem;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: #f1f5f9;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+        }
+
+        pre code {
+            background: transparent;
+            padding: 0;
+            border: none;
+            color: inherit;
+            font-size: inherit;
+        }
+
+        .highlight-box {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin: 1.2rem 0;
+            font-size: 0.95rem;
+            color: #92400e;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .highlight-box i {
+            color: #f59e0b;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin: 1.2rem 0;
+            font-size: 0.95rem;
+            color: #1e40af;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .info-box i {
+            color: #3b82f6;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .checklist-mini {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 0.5rem 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .checklist-mini li {
+            background: #f9fafb;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            border: 1px solid #edf2f7;
+            font-size: 0.9rem;
+            font-weight: 500;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checklist-mini li i {
+            color: #10b981;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        @media (max-width: 700px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============ CTA FINAL ============ */
+        .cta-section {
+            max-width: 1280px;
+            margin: 60px auto 100px;
+            padding: 0 2rem;
+        }
+
+        .cta-box {
+            background: var(--bg-dark);
+            border-radius: var(--radius-lg);
+            padding: 4rem 3rem;
+            text-align: center;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .cta-box::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 280px;
+            height: 280px;
+            background: rgba(16, 185, 129, 0.15);
+            border-radius: 50%;
+            filter: blur(60px);
+        }
+
+        .cta-box h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-box p {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-cta {
+            background: #fff;
+            color: var(--bg-dark);
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 12px 32px rgba(255, 255, 255, 0.15);
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-cta:hover {
+            background: #f1f5f9;
+            box-shadow: 0 16px 40px rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+
+        /* ============ FOOTER ============ */
+        .footer {
+            max-width: 1280px;
+            margin: 0 auto 40px;
+            padding: 0 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-light);
+            padding-top: 2.5rem;
+        }
+
+        .footer a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* ============ BACK TO TOP ============ */
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #fff;
+            border: 1px solid var(--border);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .back-to-top:hover {
+            background: #f8fafc;
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 640px) {
+            .navbar {
+                padding: 0 1rem;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            .hero p {
+                font-size: 1rem;
+            }
+            .btn-primary,
+            .btn-secondary,
+            .btn-cta {
+                padding: 14px 24px;
+                font-size: 0.9rem;
+            }
+            .cta-box {
+                padding: 3rem 1.5rem;
+            }
+            .cta-box h2 {
+                font-size: 1.6rem;
+            }
+            .section-header h2 {
+                font-size: 1.8rem;
+            }
+            .guide-section-header {
+                padding: 1.2rem 1.5rem;
+            }
+            .guide-section-body {
+                padding: 0 1.5rem;
+            }
+            .guide-section.open .guide-section-body {
+                padding: 1.2rem 1.5rem 1.5rem;
+            }
+            .guide-section-header h3 {
+                font-size: 1rem;
+            }
+            pre {
+                font-size: 0.72rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== NAVBAR ==================== -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar-inner">
+            <a href="#hero" class="nav-logo">
+                <div class="nav-logo-icon">
+                    <i class="fas fa-code-branch"></i>
+                </div>
+                WebAdmin<span>Hub</span>
+            </a>
+            <button class="nav-toggle" id="navToggle" aria-label="Menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="nav-links" id="navLinks">
+                <a href="#hero">Início</a>
+                <a href="#checklist">Checklist</a>
+                <a href="#guia">Guia Completo</a>
+                <a href="#melhorias">Melhorias</a>
+                <a href="#cta">Começar</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== HERO ==================== -->
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-circle" style="font-size:0.5rem;"></i> Vue 3 · Vite · Pinia · Options API
+            </div>
+            <h1>Migração completa para <span>Vite + Pinia</span></h1>
+            <p>Guia definitivo para substituir Vue CLI e Vuex por Vite e Pinia, <strong>mantendo a Options API</strong> nos componentes. Build mais rápido, estado simplificado e deploy moderno.</p>
+            <div class="hero-buttons">
+                <a href="#guia" class="btn-primary">
+                    <i class="fas fa-book-open"></i> Ver guia completo
+                </a>
+                <a href="#checklist" class="btn-secondary">
+                    <i class="fas fa-clipboard-check"></i> Checklist rápido
+                </a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="decorative-circle"></div>
+            <div class="hero-card">
+                <div class="tag"><i class="fas fa-cube"></i> Pinia Store</div>
+                <pre><code>import { defineStore } from 'pinia'
+
+export const useUsuarioStore = defineStore('usuario', {
+  state: () => ({
+    usuario: null
+  }),
+  getters: {
+    usuarioLogado: (state) => !!state.usuario
+  },
+  actions: {
+    setUsuario(usuario) {
+      this.usuario = usuario
+    }
+  }
+})</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CHECKLIST RÁPIDO ==================== -->
+    <section class="main-content" id="checklist">
+        <div class="section-header">
+            <div class="section-label">Checklist</div>
+            <h2>Checklist rápido da migração</h2>
+            <p>12 passos essenciais para uma migração segura e completa.</p>
+        </div>
+        <div style="background:#fff;border-radius:var(--radius-md);padding:2rem;border:1px solid var(--border);box-shadow:var(--shadow-sm);">
+            <ul class="checklist-mini">
+                <li><i class="far fa-check-circle"></i> 01 - Fazer backup ou branch</li>
+                <li><i class="far fa-check-circle"></i> 02 - Remover node_modules</li>
+                <li><i class="far fa-check-circle"></i> 03 - Trocar scripts package.json</li>
+                <li><i class="far fa-check-circle"></i> 04 - Configurar vite.config.js</li>
+                <li><i class="far fa-check-circle"></i> 05 - Ajustar index.html</li>
+                <li><i class="far fa-check-circle"></i> 06 - Variáveis VITE_*</li>
+                <li><i class="far fa-check-circle"></i> 07 - Remover dependências Vue CLI</li>
+                <li><i class="far fa-check-circle"></i> 08 - Instalar Pinia e Vite</li>
+                <li><i class="far fa-check-circle"></i> 09 - Substituir Vuex por Pinia</li>
+                <li><i class="far fa-check-circle"></i> 10 - Ajustar mapState/actions</li>
+                <li><i class="far fa-check-circle"></i> 11 - Extensão .vue nas imports</li>
+                <li><i class="far fa-check-circle"></i> 12 - Testar build e rotas</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ==================== GUIA COMPLETO ==================== -->
+    <section class="main-content" id="guia">
+        <div class="section-header">
+            <div class="section-label">Guia Detalhado</div>
+            <h2>Passo a passo completo</h2>
+            <p>Expanda cada seção para ver os detalhes da migração.</p>
+        </div>
+
+        <!-- Passo 1 -->
+        <div class="guide-section">
+            <div class="guide-section-header" onclick="toggleSection(this)">
+                <h3>
+                    <span class="step-icon"><i class="fas fa-code-branch"></i></span>
+                    1. Backup e preparação do ambiente
+                </h3>
+                <i class="fas fa-chevron-down arrow"></i>
+            </div>
+            <div class="guide-section-body">
+                <h4>1.1 Objetivo da migração</h4>
+                <p>Migrar de <strong>Vue 3 + Vuex + Options API + Vue CLI/Webpack</strong> para <strong>Vue 3 + Vite + Pinia + Options API</strong>.</p>
+                <h4>1.2 Backup ou branch</h4>
+                <p>Antes de qualquer alteração, crie uma branch dedicada para a migração:</p>
+                <pre><code>git checkout -b migracao-vite-pinia</code></pre>
+                <div class="highlight-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Nunca migre diretamente na branch principal. Tenha sempre um ponto de retorno seguro.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Passo 2 -->
+        <div class="guide-section">
+            <div class="guide-section-header" onclick="toggleSection(this)">
+                <h3>
+                    <span class="step-icon"><i class="fas fa-broom"></i></span>
+                    2. Limpeza e novo package.json
+                </h3>
+                <i class="fas fa-chevron-down arrow"></i>
+            </div>
+            <div class="guide-section-body">
+                <h4>2.1 Remover node_modules e package-lock.json</h4>
+                <pre><code>rm -rf node_modules package-lock.json</code></pre>
+                <h4>2.2 Trocar scripts do package.json</h4>
+                <div class="two-col">
+                    <div>
+                        <p><strong>Antes (Vue CLI):</strong></p>
+                        <pre><code>"scripts": {
+  "serve": "vue-cli-service serve",
+  "build": "vue-cli-service build"
+}</code></pre>
+                    </div>
+                    <div>
+                        <p><strong>Depois (Vite):</strong></p>
+                        <pre><code>"scripts": {
+  "dev": "vite",
+  "build": "vite build",
+  "preview": "vite preview"
+}</code></pre>
+                    </div>
+                </div>
+                <h4>2.3 Remover dependências do Vue CLI</h4>
+                <p>Remova do <code>package.json</code>:</p>
+                <pre><code>"@vue/cli-plugin-babel": "~5.0.8",
+"@vue/cli-plugin-router": "~5.0.8",
+"@vue/cli-plugin-vuex": "~5.0.8",
+"@vue/cli-service": "~5.0.4",
+"vue-template-compiler": "^2.7.16"</code></pre>
+                <div class="highlight-box">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span><code>vue-template-compiler</code> é de Vue 2 e <strong>não deve</strong> ficar em projeto Vue 3.</span>
+                </div>
+                <h4>2.4 Novo package.json base</h4>
+                <pre><code>{
+  "name": "web-admin",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "pinia": "^3.0.4",
+    "vue": "^3.5.34",
+    "vue-router": "^5.0.6",
+    "vuetify": "^4.0.7",
+    "axios": "^1.16.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.6",
+    "vite": "^8.0.12"
+  }
+}</code></pre>
+                <p>Depois execute:</p>
+                <pre><code>npm install</code></pre>
+            </div>
+        </div>
+
+        <!-- Passo 3 -->
+        <div class="guide-section">
+            <div class="guide-section-header" onclick="toggleSection(this)">
+                <h3>
+                    <span class="step-icon"><i class="fas fa-cog"></i></span>
+                    3. Configurar Vite e index.html
+                </h3>
+                <i class="fas fa-chevron-down arrow"></i>
+            </div>
+            <div class="guide-section-body">
+                <h4>3.1 Criar vite.config.js na raiz</h4>
+                <pre><code>import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import path from 'path'
+
+export default defineConfig({
+  plugins: [vue()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src')
+    }
+  },
+  server: {
+    port: 8080
+  }
+})</code></pre>
+                <h4>3.2 Mover index.html para a raiz</h4>
+                <p>No Vue CLI, o <code>index.html</code> fica em <code>public/index.html</code>. No Vite, ele <strong>deve ficar na raiz do projeto</strong>.</p>
+                <pre><code>&lt;!doctype html&gt;
+&lt;html lang="pt-BR"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8" /&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+    &lt;title&gtWebAdmin&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div id="app"&gt;&lt;/div&gt;
+    &lt;script type="module" src="/src/main.js"&gt;&lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <span>O Vite exige o atributo <code>type="module"</code> no script que aponta para o <code>main.js</code>.</span>
+                </div>
+                <h4>3.3 Exemplo com tela de loading</h4>
+                <pre><code>&lt;div id="app-loading"&gt;
+  &lt;div class="loader"&gt;
+    &lt;img src="/lg.svg" class="logo" /&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;div id="app"&gt;&lt;/div&gt;
+&lt;script&gt;
+  window.__hideAppLoading = function () {
+    var el = document.getElementById("app-loading");
+    if (el) {
+      el.classList.add("hide");
+      setTimeout(() => el.remove(), 200);
+    }
+  };
+&lt;/script&gt;
+&lt;script type="module" src="/src/main.js"&gt;&lt;/script&gt;</code></pre>
+            </div>
+        </div>
+
+        <!-- Passo 4 -->
+        <div class="guide-section">
+            <div class="guide-section-header" onclick="toggleSection(this)">
+                <h3>
+                    <span class="step-icon"><i class="fas fa-key"></i></span>
+                    4. Variáveis de ambiente e main.js
+                </h3>
+                <i class="fas fa-chevron-down arrow"></i>
+            </div>
+            <div class="guide-section-body">
+                <h4>4.1 Trocar variáveis VUE_APP_ para VITE_</h4>
+                <p><strong>No .env:</strong></p>
+                <pre><code># Antes
+VUE_APP_API_URL=https://api.exemplo.com
+
+# Depois
+VITE_API_URL=https://api.exemplo.com</code></pre>
+                <p><strong>No código (api.js):</strong></p>
+                <pre><code>// Antes
+process.env.VUE_APP_API_URL
+
+// Depois
+import.meta.env.VITE_API_URL</code></pre>
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <span>No Vite, apenas variáveis prefixadas com <code>VITE_</code> são expostas ao cliente.</span>
+                </div>
+                <h4>4.2 Configurar main.js com Pinia</h4>
+                <pre><code>import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import App from './App.vue'
+import router from './router'
+
+const app = createApp(App)
+app.use(createPinia())
+app.use(router)
+app.mount('#app')</code></pre>
+                <h4>4.3 Exemplo completo com loading e Vuetify</h4>
+                <pre><code>import { createApp } from 'vue'
+import App from './App.vue'
+import { createPinia } from 'pinia'
+import router from './router/router'
+import { createVuetify } from 'vuetify'
+import 'vuetify/styles'
+
+const vuetify = createVuetify({ /* config */ })
+const app = createApp(App)
+
+app.use(createPinia())
+app.use(router)
+app.use(vuetify)
+
+Promise.race([
+  router.isReady(),
+  new Promise(resolve => setTimeout(resolve, 5000))
+]).then(() => {
+  app.mount('#app')
+  requestAnimationFrame(() => {
+    window.__hideAppLoading?.()
+  })
+})</code></pre>
+                <div class="highlight-box">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>O <code>Promise.race</code> garante que o app monte mesmo se o router travar, evitando loading infinito.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Passo 5 -->
+        <div class="guide-section">
+            <div class="guide-section-header" onclick="toggleSection(this)">
+                <h3>
+                    <span class="step-icon"><i class="fas fa-exchange-alt"></i></span>
+                    5. Substituir Vuex por Pinia
+                </h3>
+                <i class="fas fa-chevron-down arrow"></i>
+            </div>
+            <div class="guide-section-body">
+                <h4>5.1 Antes: Vuex Store</h4>
+                <pre><code>// store/modules/usuario.js
+export default {
+  state: {
+    usuario: null
+  },
+  mutations: {
+    setUsuario(state, usuario) {
+      state.usuario = usuario
+    }
+  },
+  actions: {
+    salvarUsuario({ commit }, usuario) {
+      commit('setUsuario', usuario)
+    }
+  },
+  getters: {
+    usuarioLogado(state) {
+      return !!state.usuario
+    }
+  }
+}</code></pre>
+                <h4>5.2 Depois: Pinia Store</h4>
+                <pre><code>// stores/usuario.js
+import { defineStore } from 'pinia'
+
+export const useUsuarioStore = defineStore('usuario', {
+  state: () => ({
+    usuario: null
+  }),
+  getters: {
+    usuarioLogado: (state) => !!state.usuario
+  },
+  actions: {
+    setUsuario(usuario) {
+      this.usuario = usuario
+    },
+    salvarUsuario(usuario) {
+      this.setUsuario(usuario)
+    }
+  }
+})</code></pre>
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <span>No Pinia, <strong>não existem mutations</strong>. Tudo vira <code>actions</code>. Getters e state funcionam de forma similar.</span>
+                </div>
+                <h4>5.3 Uso com Options API (mapState e mapActions)</h4>
+                <pre><code>// Antes - Vuex
+import { mapState, mapGetters, mapActions } from 'vuex'
+
+export default {
+  computed: {
+    ...mapState('usuario', ['usuario']),
+    ...mapGetters('usuario', ['usuarioLogado'])
+  },
+  methods: {
+    ...mapActions('usuario', ['salvarUsuario'])
+  }
+}
+
+// Depois - Pinia
+import { mapState, mapActions } from 'pinia'
+import { useUsuarioStore } from '@/stores/usuario'
+
+export default {
+  computed: {
+    ...mapState(useUsuarioStore, ['usuario', 'usuarioLogado'])
+  },
+  methods: {
+    ...mapActions(useUsuarioStore, ['salvarUsuario', 'setUsuario'])
+  }
+}</code></pre>
+                <div class="highlight-box">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>No Pinia, <strong>getters entram junto no <code>mapState</code></strong>. Não existe <code>mapGetters</code> separado.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Passo 6 -->
+        <div class="guide-section">
+            <div class="guide-section-header" onclick="toggleSection(this)">
+                <h3>
+                    <span class="step-icon"><i class="fas fa-file-code"></i></span>
+                    6. Importações com .vue e Router
+                </h3>
+                <i class="fas fa-chevron-down arrow"></i>
+            </div>
+            <div class="guide-section-body">
+                <h4>6.1 Sempre use extensão .vue</h4>
+                <pre><code>// ❌ Antes (podia funcionar)
+import MeuComponente from '@/components/MeuComponente'
+
+// ✅ Depois (Vite exige)
+import MeuComponente from '@/components/MeuComponente.vue'</code></pre>
+                <h4>6.2 Componentes assíncronos</h4>
+                <pre><code>// ❌ Antes
+components: {
+  MeuComponente: () => import('./MeuComponente')
+}
+
+// ✅ Depois
+import { defineAsyncComponent } from 'vue'
+components: {
+  MeuComponente: defineAsyncComponent(() => import('./MeuComponente.vue'))
+}</code></pre>
+                <h4>6.3 Router com Vite</h4>
+                <pre><code>import { createRouter, createWebHistory } from 'vue-router'
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    {
+      path: '/',
+      name: 'Login',
+      meta: { title: 'Login' },
+      component: () => import('../views/Login/Login.vue')
+    },
+    {
+      path: '/dash',
+      name: 'Dash',
+      component: () => import('../views/Dash.vue'),
+      children: [
+        {
+          path: '/principal',
+          name: 'Principal',
+          meta: { title: 'Principal' },
+          component: () => import('../views/Principal.vue')
+        }
+      ]
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('../views/NotFound/NotFound.vue')
+    }
+  ]
+})
+
+router.beforeEach((to) => {
+  document.title = (to.meta?.title + ' - WebAdmin') ?? 'WebAdmin'
+})
+
+export default router</code></pre>
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <span>No Vite, use <code>createWebHistory()</code> em vez de <code>createWebHashHistory()</code> para URLs limpas.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Passo 7 -->
+        <div class="guide-section">
+            <div class="guide-section-header" onclick="toggleSection(this)">
+                <h3>
+                    <span class="step-icon"><i class="fas fa-check-double"></i></span>
+                    7. UUID e ajustes finais
+                </h3>
+                <i class="fas fa-chevron-down arrow"></i>
+            </div>
+            <div class="guide-section-body">
+                <h4>7.1 Atualizar import do UUID</h4>
+                <pre><code>// ❌ Antes
+import uuid from 'uuid';
+const id = uuid();
+
+// ✅ Depois
+import { v4 as uuidv4 } from 'uuid';
+const id = uuidv4();</code></pre>
+                <h4>7.2 Testar build</h4>
+                <pre><code>npm run build
+npm run preview</code></pre>
+                <p>Verifique se todas as rotas funcionam e se não há erros no console.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MELHORIAS ==================== -->
+    <section class="main-content" id="melhorias">
+        <div class="section-header">
+            <div class="section-label">Melhorias</div>
+            <h2>Aprimoramentos pós-migração</h2>
+            <p>Otimizações de estilo, performance e usabilidade.</p>
+        </div>
+
+        <!-- Melhoria 1: misc.js -->
+        <div class="guide-section">
+            <div class="guide-section-header" onclick="toggleSection(this)">
+                <h3>
+                    <span class="step-icon"><i class="fas fa-puzzle-piece"></i></span>
+                    Melhoria 1: Stores globais no misc.js
+                </h3>
+                <i class="fas fa-chevron-down arrow"></i>
+            </div>
+            <div class="guide-section-body">
+                <pre><code>import { useGeralStore } from "../store/modules/geral";
+import { useConfigDashStore } from "../store/modules/configDash";
+import { useAuditoriaStore } from "../store/modules/auditoria";
+
+export default {
+  computed: {
+    isdarkTheme() {
+      return this.geral.isdarkTheme
+    },
+    permissao() {
+      return this.configDash?.permissao ?? {}
+    }
+  },
+  created() {
+    this.audit = useAuditoriaStore()
+    this.geral = useGeralStore()
+    this.configDash = useConfigDashStore()
+  },
+  methods: {
+    isInclusao() {
+      return this.audit.modo === 'Inclusao'
+    },
+    getIdByRoute() {
+      var cortar = window.location.pathname.replace('/', '');
+      var a = cortar.split('/')
+      return a.length > 1 ? a[1] : ''
+    },
+    async navegar(nome, id = '') {
+      let path = nome.replace("Cadastro", "");
+      window.location.href = '/' + path + (id ? ('/' + id) : '')
+    },
+    toCentavos(valor) {
+      return Math.round(Number(valor || 0) * 100)
+    },
+    toMoney(centavos, casa = 2) {
+      return Number((centavos / 100).toFixed(casa))
+    }
+  }
+}</code></pre>
+            </div>
+        </div>
+
+        <!-- Melhoria 2: main.scss -->
+        <div class="guide-section">
+            <div class="guide-section-header" onclick="toggleSection(this)">
+                <h3>
+                    <span class="step-icon"><i class="fas fa-paint-brush"></i></span>
+                    Melhoria 2: Estilos refinados no main.scss
+                </h3>
+                <i class="fas fa-chevron-down arrow"></i>
+            </div>
+            <div class="guide-section-body">
+                <h4>Efeito Blur no v-card</h4>
+                <pre><code>.blur-card {
+  border-radius: 20px !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  backdrop-filter: blur(5px) !important;
+  color: white;
+}</code></pre>
+                <h4>Asterisco nos labels obrigatórios</h4>
+                <pre><code>.required-field .v-label::before {
+  content: "*";
+  color: #ff4031;
+}</code></pre>
+                <h4>Fonte mais slim e transições aceleradas</h4>
+                <pre><code>html {
+  font-family: "Roboto Condensed", sans-serif !important;
+  overflow-y: auto !important;
+}
+
+/* Acelera campos de texto */
+.v-field, .v-field *,
+.v-input, .v-input * {
+  transition-duration: 80ms !important;
+}
+
+/* Acelera menus, dialogs e overlays */
+.scale-transition-enter-active,
+.dialog-transition-enter-active,
+.fade-transition-enter-active {
+  transition-duration: 80ms !important;
+}
+
+.expand-transition-enter-active {
+  transition-duration: 150ms !important;
+}</code></pre>
+                <div class="highlight-box">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Adicione <code>transition="dialog-transition"</code> nos componentes Vuetify para aplicar o efeito:<br>
+                    <code>&lt;v-select transition="dialog-transition" /&gt;</code><br>
+                    <code>&lt;v-dialog transition="dialog-transition" /&gt;</code></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Melhoria 3: App.vue -->
+        <div class="guide-section">
+            <div class="guide-section-header" onclick="toggleSection(this)">
+                <h3>
+                    <span class="step-icon"><i class="fas fa-shield-alt"></i></span>
+                    Melhoria 3: Bloquear autocomplete no App.vue
+                </h3>
+                <i class="fas fa-chevron-down arrow"></i>
+            </div>
+            <div class="guide-section-body">
+                <pre><code>import $ from 'jquery';
+
+export default {
+  name: 'App',
+  mounted() {
+    // Bloqueia o autocomplete do navegador
+    $(document).on('focus', ':input', function () {
+      $(this).attr('autocomplete', 'off');
+    });
+  }
+}</code></pre>
+                <p>Depois, nos campos de texto:</p>
+                <pre><code>&lt;v-text-field autocomplete="off"&gt;&lt;/v-text-field&gt;</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CTA FINAL ==================== -->
+    <section class="cta-section" id="cta">
+        <div class="cta-box">
+            <h2>🚀 Pronto para modernizar seu projeto?</h2>
+            <p>Agora você tem todas as etapas para migrar com segurança. Build mais rápido, código mais limpo e uma stack preparada para o futuro.</p>
+            <a href="#guia" class="btn-cta">
+                <i class="fas fa-redo-alt"></i> Revisar guia completo
+            </a>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <p>© 2026 <strong>WebAdmin</strong> · Guia de Migração Vue 3 + Vite + Pinia · Options API preservada</p>
+    </footer>
+
+    <!-- ==================== BACK TO TOP ==================== -->
+    <button class="back-to-top" id="backToTop" aria-label="Voltar ao topo">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+        // Toggle das seções do guia (accordion)
+        function toggleSection(header) {
+            const section = header.parentElement;
+            const isOpen = section.classList.contains('open');
+            
+            // Fecha todas as seções (comportamento accordion)
+            document.querySelectorAll('.guide-section.open').forEach(s => {
+                if (s !== section) s.classList.remove('open');
+            });
+            
+            // Abre/fecha a seção clicada
+            if (isOpen) {
+                section.classList.remove('open');
+            } else {
+                section.classList.add('open');
+                // Scroll suave para a seção aberta
+                setTimeout(() => {
+                    header.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            }
+        }
+
+        // Abrir seção via URL hash
+        function openSectionByHash() {
+            const hash = window.location.hash;
+            if (hash && hash.startsWith('#passo-')) {
+                const sectionId = hash.replace('#passo-', '');
+                const targetSection = document.getElementById('passo-' + sectionId);
+                if (targetSection) {
+                    targetSection.classList.add('open');
+                    setTimeout(() => {
+                        targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 200);
+                }
+            }
+        }
+
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            // Back to top button
+            const backToTop = document.getElementById('backToTop');
+            if (window.scrollY > 600) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+
+        // Back to top
+        document.getElementById('backToTop').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Mobile menu toggle
+        const navToggle = document.getElementById('navToggle');
+        const navLinks = document.getElementById('navLinks');
+        navToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Fechar menu mobile ao clicar em link
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Smooth scroll para links internos
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href === '#') return;
+                e.preventDefault();
+                const target = document.querySelector(href);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Animação de entrada para elementos visíveis
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -40px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.guide-section, .cta-box').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+
+        // Iniciar com a primeira seção do guia aberta se veio da hero
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('start') === 'guia') {
+            const firstSection = document.querySelector('#guia .guide-section');
+            if (firstSection) {
+                firstSection.classList.add('open');
+            }
+        }
+    </script>
+</body>
+</html>
